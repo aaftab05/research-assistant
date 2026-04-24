@@ -64,11 +64,13 @@ Respond ONLY with valid JSON in this exact format (no markdown, no extra text):
             data = json.loads(raw)
             summary = data.get("summary", "")
             key_points = data.get("key_points", [])
+            tokens = response.usage_metadata.total_token_count
 
             step = {
                 "agent": self.name,
                 "action": f"Generated summary using Gemini ({settings.GEMINI_MODEL})",
                 "result": f"Produced summary ({len(summary)} chars) with {len(key_points)} key points.",
+                "tokens": tokens,
             }
             return summary, key_points, step
 
@@ -79,5 +81,6 @@ Respond ONLY with valid JSON in this exact format (no markdown, no extra text):
                 "agent": self.name,
                 "action": "Summarization via Gemini",
                 "result": f"Error: {str(e)}",
+                "tokens": 0,
             }
             return fallback, [], step

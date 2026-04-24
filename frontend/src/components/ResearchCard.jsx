@@ -1,5 +1,7 @@
 import SourceList from './SourceList'
 import AgentLog from './AgentLog'
+import CriticPanel from './CriticPanel'
+import TelemetryPanel from './TelemetryPanel'
 
 function formatDate(iso) {
   try {
@@ -12,7 +14,7 @@ function formatDate(iso) {
 
 export default function ResearchCard({ result }) {
   if (!result) return null
-  const { topic, summary, key_points, sources, agent_log, created_at, session_id } = result
+  const { topic, summary, key_points, sources, agent_log, critic_result, metrics, iterations, output_format, created_at, session_id } = result
 
   return (
     <div>
@@ -20,9 +22,15 @@ export default function ResearchCard({ result }) {
       <div className="result-header">
         <h2 className="result-topic">{topic}</h2>
         <span className="result-meta">
-          {formatDate(created_at)} · {sources?.length || 0} sources · Session #{session_id}
+          {formatDate(created_at)} · {sources?.length || 0} sources · Format: {output_format || 'Standard'} · Session #{session_id}
         </span>
       </div>
+
+      {/* Critic Verification */}
+      <CriticPanel criticResult={critic_result} iterations={iterations} />
+
+      {/* Telemetry */}
+      <TelemetryPanel metrics={metrics} />
 
       {/* Summary */}
       {summary && <p className="summary-text">{summary}</p>}

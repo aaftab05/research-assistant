@@ -7,6 +7,7 @@ export function useResearch() {
   const [loading, setLoading] = useState(false)
   const [error, setError]     = useState(null)
   const [sessions, setSessions] = useState([])
+  const [outputFormat, setOutputFormat] = useState('Standard')
 
   // Run the full research pipeline
   const research = useCallback(async (topic, depth = 'standard') => {
@@ -17,7 +18,7 @@ export function useResearch() {
       const res = await fetch(`${API}/api/research`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ topic, depth }),
+        body: JSON.stringify({ topic, depth, output_format: outputFormat }),
       })
       if (!res.ok) {
         const err = await res.json()
@@ -34,7 +35,7 @@ export function useResearch() {
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [outputFormat])
 
   // Load all past sessions into sidebar
   const loadSessions = useCallback(async () => {
@@ -70,5 +71,5 @@ export function useResearch() {
     } catch { /* silent fail */ }
   }, [])
 
-  return { result, loading, error, sessions, research, loadSessions, loadSession, deleteSession }
+  return { result, loading, error, sessions, outputFormat, setOutputFormat, research, loadSessions, loadSession, deleteSession }
 }

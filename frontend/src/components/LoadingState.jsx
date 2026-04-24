@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react'
 
 const STEPS = [
-  { label: 'OrchestratorAgent → planning pipeline',     delay: 0    },
-  { label: 'SearchAgent → querying DuckDuckGo',         delay: 700  },
-  { label: 'WikiAgent → fetching Wikipedia article',    delay: 1500 },
-  { label: 'Merging & deduplicating sources',           delay: 2400 },
-  { label: 'SummarizerAgent → calling Gemini API',      delay: 3300 },
-  { label: 'Compiling final report…',                   delay: 4500 },
+  { label: 'OrchestratorAgent → initializing loop',     delay: 0    },
+  { label: 'PlannerAgent → breaking topic down',        delay: 500  },
+  { label: 'SearchAgent → querying DuckDuckGo',         delay: 1500 },
+  { label: 'WikiAgent → fetching Wikipedia article',    delay: 2400 },
+  { label: 'Merging & deduplicating sources',           delay: 3100 },
+  { label: 'SummarizerAgent → drafting report',         delay: 4000 },
+  { label: 'CriticAgent → verifying claims & gaps',     delay: 5500 },
+  { label: 'FormatAgent → structuring final output',    delay: 6800 },
+  { label: 'Pipeline finalizing...',                    delay: 8000 },
 ]
 
 export default function LoadingState() {

@@ -1,136 +1,132 @@
-# 🔬 Research Assistant
+# 🧠 Multi-Agent Research Assistant
 
-A multi-agent AI research assistant powered by **Gemini 1.5 Flash (free tier)**, **Wikipedia**, and **DuckDuckGo** — with a React frontend and FastAPI backend.
+A fully agentic AI research pipeline powered by **LangGraph**, **Google Gemini 2.5 Flash**, and a team of **9 specialized agents** that search the web, verify facts, and produce polished research reports — with real-time performance telemetry.
 
----
+## ✨ Features
 
-## 📁 Project Structure
+- **LangGraph StateGraph** orchestration with cyclical Evaluator-Optimizer loop
+- **9 Specialized Agents**: Planner, Search, Wiki, Summarizer, Critic, Academic, Blogger, Briefing, Orchestrator
+- **Hallucination Detection** via CriticAgent (confidence score 0–100%)
+- **Adaptive Replanning** — CriticAgent feeds knowledge gaps back to PlannerAgent
+- **Multi-Format Output** — Standard, Academic (APA), Blog (SEO), Executive Briefing
+- **Live Performance Telemetry** — Latency, RAM, Tokens, API calls
+- **Session History** — All research persisted in SQLite
+
+## 🏗️ Architecture
 
 ```
-research-assistant/
-├── backend/
-│   ├── main.py                  # FastAPI entry point
-│   ├── config.py                # Settings & env vars
-│   ├── database.py              # SQLite async helpers
-│   ├── agents/
-│   │   ├── orchestrator.py      # Master agent pipeline
-│   │   ├── search_agent.py      # DuckDuckGo agent
-│   │   ├── wiki_agent.py        # Wikipedia agent
-│   │   └── summarizer_agent.py  # Gemini summarizer
-│   ├── tools/
-│   │   ├── ddg_search.py        # DuckDuckGo tool
-│   │   └── wikipedia_tool.py    # Wikipedia tool
-│   ├── models/
-│   │   └── schemas.py           # Pydantic schemas
-│   ├── db/                      # SQLite DB (auto-created)
-│   └── requirements.txt
-│
-├── frontend/
-│   ├── public/index.html
-│   ├── src/
-│   │   ├── App.jsx
-│   │   ├── main.jsx
-│   │   ├── components/
-│   │   │   ├── SearchBar.jsx
-│   │   │   ├── ResearchCard.jsx
-│   │   │   ├── SourceList.jsx
-│   │   │   ├── HistoryPanel.jsx
-│   │   │   ├── AgentLog.jsx
-│   │   │   └── LoadingState.jsx
-│   │   ├── hooks/useResearch.js
-│   │   └── styles/index.css
-│   ├── package.json
-│   └── vite.config.js
-│
-├── .env.example
-└── README.md
+User → FastAPI → LangGraph StateGraph
+                    ├── PlannerAgent   (sub-query generation)
+                    ├── SearchAgent    (DuckDuckGo)
+                    ├── WikiAgent      (Wikipedia)
+                    ├── SummarizerAgent (Gemini 2.5 Flash)
+                    ├── CriticAgent    (fact-checking + gaps)
+                    └── Formatter Agents (Academic / Blog / Briefing)
 ```
 
----
+## 🛠️ Tech Stack
 
-## ⚡ Quick Start
+| Layer | Technology |
+|---|---|
+| Agentic Framework | LangGraph |
+| LLM | Google Gemini 2.5 Flash |
+| Backend | FastAPI + aiosqlite |
+| Web Search | DuckDuckGo Search (HTML backend) |
+| Frontend | React + Vite |
+| Monitoring | psutil |
 
-### 1. Clone & enter project
-```bash
-cd research-assistant
-```
+## 🚀 Getting Started
 
-### 2. Set up backend
+### Prerequisites
+- Python 3.11+
+- Node.js 18+
+- Google Gemini API Key ([get one free](https://aistudio.google.com/app/apikey))
+
+### Backend Setup
+
 ```bash
 cd backend
 python -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
+
+# Windows
+venv\Scripts\activate
+
+# Mac / Linux
+source venv/bin/activate
+
 pip install -r requirements.txt
 ```
 
-### 3. Add your Gemini API key
-```bash
-cp ../.env.example .env
-# Edit .env and add your key from https://aistudio.google.com/app/apikey
+Create a `.env` file in `backend/`:
+```env
+GEMINI_API_KEY=your_key_here
 ```
 
-### 4. Run the backend
+Start the backend:
 ```bash
 uvicorn main:app --reload --port 8000
 ```
 
-### 5. Set up & run the frontend (new terminal)
+### Frontend Setup
+
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
 
-### 6. Open the app
-Navigate to **http://localhost:5173**
+Open [http://localhost:5173](http://localhost:5173) in your browser.
 
----
+## 📊 Evaluation Metrics
 
-## 🤖 Agent Pipeline
+Each research session tracks and displays:
+- ⏱️ **Execution Time** — full pipeline latency
+- 🧠 **RAM Usage** — Python process memory delta
+- 🪙 **Tokens Used** — Gemini prompt + completion tokens
+- 🤖 **LLM API Calls** — total Gemini invocations
+- 🔍 **Search Requests** — DuckDuckGo + Wikipedia calls
+
+## 🔄 Agentic Loop
+
+1. **PlannerAgent** breaks topic into targeted sub-queries
+2. **SearchAgent** + **WikiAgent** retrieve live sources
+3. **SummarizerAgent** drafts a comprehensive report
+4. **CriticAgent** scores confidence and flags hallucinations
+5. If `verdict = revision_needed` → knowledge gaps fed back into LangGraph state → loop restarts
+6. If `verdict = approved` → selected **Formatter Agent** structures the final output
+
+## 📁 Project Structure
 
 ```
-User Query
-    │
-    ▼
-OrchestratorAgent
-    ├── SearchAgent  ──► DuckDuckGo  ──► Web results
-    ├── WikiAgent    ──► Wikipedia   ──► Article summary
-    │
-    ├── [Merge & Deduplicate sources]
-    │
-    └── SummarizerAgent ──► Gemini 1.5 Flash ──► Summary + Key Points
+research-assistant/
+├── backend/
+│   ├── agents/
+│   │   ├── orchestrator.py      # LangGraph StateGraph
+│   │   ├── planner_agent.py
+│   │   ├── search_agent.py
+│   │   ├── wiki_agent.py
+│   │   ├── summarizer_agent.py
+│   │   ├── critic_agent.py
+│   │   ├── academic_agent.py
+│   │   ├── blogger_agent.py
+│   │   └── briefing_agent.py
+│   ├── models/schemas.py
+│   ├── tools/ddg_search.py
+│   ├── database.py
+│   ├── config.py
+│   └── main.py
+└── frontend/
+    └── src/
+        ├── components/
+        │   ├── FormatSelector.jsx
+        │   ├── CriticPanel.jsx
+        │   ├── TelemetryPanel.jsx
+        │   ├── LoadingState.jsx
+        │   └── ResearchCard.jsx
+        ├── hooks/useResearch.js
+        └── App.jsx
 ```
 
----
+## 📄 License
 
-## 🔌 API Endpoints
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/api/research` | Run research pipeline |
-| GET | `/api/sessions` | List all sessions |
-| GET | `/api/sessions/{id}` | Get a session |
-| DELETE | `/api/sessions/{id}` | Delete a session |
-| GET | `/health` | Health check |
-
-### POST /api/research
-```json
-{
-  "topic": "Quantum computing",
-  "depth": "standard"   // "quick" | "standard" | "deep"
-}
-```
-
----
-
-## 🛠 Tech Stack
-
-| Layer | Technology |
-|-------|-----------|
-| Frontend | React 18 + Vite |
-| Backend | FastAPI + Uvicorn |
-| LLM | Gemini 1.5 Flash (free) |
-| Web Search | DuckDuckGo Search |
-| Encyclopedia | Wikipedia API |
-| Database | SQLite (aiosqlite) |
-| Agents | Simulated pipeline functions |
+MIT License — free to use, modify, and distribute.

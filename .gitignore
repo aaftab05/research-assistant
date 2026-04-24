@@ -1,10 +1,36 @@
-# Backend
+# ── Python ──────────────────────────────────────────────
 backend/venv/
-backend/db/
 backend/__pycache__/
+backend/agents/__pycache__/
+backend/models/__pycache__/
+backend/tools/__pycache__/
+**/__pycache__/
 *.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.Python
 
-# Frontend
+# ── Environment variables (NEVER commit secrets) ─────────
+.env
+*.env
+backend/.env
+
+# ── Database ─────────────────────────────────────────────
+backend/db/
+*.db
+*.sqlite
+*.sqlite3
+
+# ── Frontend build artifacts ──────────────────────────────
 frontend/node_modules/
 frontend/dist/
-.env
+frontend/.vite/
+
+# ── OS & editor artifacts ─────────────────────────────────
+.DS_Store
+Thumbs.db
+*.suo
+*.user
+.vscode/settings.json
+.idea/

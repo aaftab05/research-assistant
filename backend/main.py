@@ -58,15 +58,19 @@ async def research(req: ResearchRequest):
     if len(topic) > 300:
         raise HTTPException(status_code=400, detail="Topic too long (max 300 chars).")
 
-    logger.info(f"Researching topic: '{topic}' depth={req.depth}")
+    logger.info(f"Researching topic: '{topic}' depth={req.depth} format={req.output_format}")
 
-    result = orchestrator.run(topic, depth=req.depth)
+    result = orchestrator.run(topic, depth=req.depth, output_format=req.output_format)
 
     session_id = await save_session(
         topic=result["topic"],
         summary=result["summary"],
         sources=result["sources"],
         agent_log=result["agent_log"],
+        critic_result=result.get("critic_result"),
+        metrics=result.get("metrics"),
+        iterations=result.get("iterations", 1),
+        output_format=result.get("output_format", "Standard")
     )
 
     return ResearchResponse(
@@ -76,6 +80,10 @@ async def research(req: ResearchRequest):
         key_points=result["key_points"],
         sources=[Source(**s) for s in result["sources"]],
         agent_log=[AgentStep(**step) for step in result["agent_log"]],
+        critic_result=result.get("critic_result"),
+        metrics=result.get("metrics"),
+        iterations=result.get("iterations", 1),
+        output_format=result.get("output_format", "Standard"),
         created_at=result["created_at"],
     )
 
@@ -89,6 +97,9 @@ async def list_sessions():
             id=s["id"],
             topic=s["topic"],
             summary=s["summary"][:200] + "..." if s["summary"] and len(s["summary"]) > 200 else s["summary"],
+            metrics=s.get("metrics"),
+            iterations=s.get("iterations", 1),
+            output_format=s.get("output_format", "Standard"),
             created_at=s["created_at"],
         )
         for s in sessions
@@ -108,6 +119,10 @@ async def get_research_session(session_id: int):
         key_points=[],  # Not stored separately — extract from summary if needed
         sources=[Source(**s) for s in session["sources"]],
         agent_log=[AgentStep(**step) for step in session["agent_log"]],
+        critic_result=session.get("critic_result"),
+        metrics=session.get("metrics"),
+        iterations=session.get("iterations", 1),
+        output_format=session.get("output_format", "Standard"),
         created_at=session["created_at"],
     )
 

@@ -14,16 +14,20 @@ async def init_db():
                 summary TEXT NOT NULL,
                 sources TEXT NOT NULL,
                 agent_log TEXT NOT NULL,
+                critic_result TEXT,
+                metrics TEXT,
+                iterations INTEGER NOT NULL DEFAULT 1,
+                output_format TEXT NOT NULL DEFAULT 'Standard',
                 created_at TEXT NOT NULL
             )
         """)
         await db.commit()
 
-async def save_session(topic: str, summary: str, sources: list, agent_log: list) -> int:
+async def save_session(topic: str, summary: str, sources: list, agent_log: list, critic_result: dict, metrics: dict, iterations: int, output_format: str) -> int:
     async with aiosqlite.connect(settings.DB_PATH) as db:
         cursor = await db.execute(
-            "INSERT INTO sessions (topic, summary, sources, agent_log, created_at) VALUES (?, ?, ?, ?, ?)",
-            (topic, summary, json.dumps(sources), json.dumps(agent_log), datetime.utcnow().isoformat())
+            "INSERT INTO sessions (topic, summary, sources, agent_log, critic_result, metrics, iterations, output_format, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (topic, summary, json.dumps(sources), json.dumps(agent_log), json.dumps(critic_result) if critic_result else None, json.dumps(metrics) if metrics else None, iterations, output_format, datetime.utcnow().isoformat())
         )
         await db.commit()
         return cursor.lastrowid
@@ -45,6 +49,8 @@ async def get_session(session_id: int) -> dict:
         data = dict(row)
         data['sources'] = json.loads(data['sources'])
         data['agent_log'] = json.loads(data['agent_log'])
+        data['critic_result'] = json.loads(data['critic_result']) if data.get('critic_result') else None
+        data['metrics'] = json.loads(data['metrics']) if data.get('metrics') else None
         return data
 
 async def delete_session(session_id: int) -> bool:
